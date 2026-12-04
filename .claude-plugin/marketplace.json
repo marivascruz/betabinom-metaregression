@@ -1,0 +1,24 @@
+{
+  "name": "betabinom-metaregression",
+  "owner": {
+    "name": "Manuel A. Rivas (Rivas Lab, Stanford University)",
+    "email": "mrivas@stanford.edu"
+  },
+  "metadata": {
+    "description": "Rivas Lab Claude Code plugin for pseudocount-free Bayesian Beta-Binomial Meta-Regression (bbmr) on rare-variant case-control sequencing summary statistics.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "bbmr",
+      "description": "Run pseudocount-free Bayesian Beta-Binomial Meta-Regression, variant-level 4-axis forensic audits, and exome-wide giant-gene null calibration on case-control WES/WGS summary statistics.",
+      "version": "1.0.0",
+      "source": "./",
+      "skills": [
+        "./skills/bbmr-run",
+        "./skills/bbmr-audit",
+        "./skills/bbmr-validate"
+      ]
+    }
+  ]
+}

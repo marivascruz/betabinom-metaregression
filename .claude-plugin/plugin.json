@@ -1,0 +1,21 @@
+{
+  "name": "bbmr",
+  "version": "1.0.0",
+  "description": "Pseudocount-Free Bayesian Beta-Binomial Meta-Regression (bbmr) for rare-variant case-control exome and genome sequencing summary statistics — end-to-end discovery, variant-level forensic auditing, and exome-wide calibration skills.",
+  "author": {
+    "name": "Manuel A. Rivas",
+    "email": "mrivas@stanford.edu"
+  },
+  "homepage": "https://github.com/marivascruz/betabinom-metaregression",
+  "repository": "https://github.com/marivascruz/betabinom-metaregression",
+  "license": "MIT",
+  "keywords": [
+    "genomics",
+    "exome-sequencing",
+    "rare-variants",
+    "bayesian-statistics",
+    "beta-binomial",
+    "meta-regression",
+    "alphamissense"
+  ]
+}
