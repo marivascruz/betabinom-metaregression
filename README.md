@@ -1,10 +1,19 @@
-# `bbmr`: Pseudocount-Free Bayesian Beta-Binomial Meta-Regression
+<p align="center">
+  <img src="docs/bbmr_logo.png" alt="bbmr — Bayesian Beta-Binomial Meta-Regression" width="840" />
+</p>
 
-**Installable Python package, CLI, and native Claude Code Skills plugin** for rare-variant case-control whole-exome (WES) and whole-genome (WGS) sequencing summary statistics — developed by the **Rivas Lab (Department of Biomedical Data Science, Stanford University)**.
+<h1 align="center"><code>bbmr</code>: Pseudocount-Free Bayesian Beta-Binomial Meta-Regression</h1>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](pyproject.toml)
-[![Claude Code Plugin](https://img.shields.io/badge/Claude_Code-Plugin_%26_Skills-7C3AED.svg)](.claude-plugin/marketplace.json)
+<p align="center">
+  <strong>Installable Python package, CLI, and native Claude Code Skills plugin</strong> for rare-variant case-control WES &amp; WGS summary statistics — developed by the <strong>Rivas Lab (Stanford University)</strong>.
+</p>
+
+<p align="center">
+  <a href="https://github.com/marivascruz/betabinom-metaregression/actions/workflows/ci.yml"><img src="https://github.com/marivascruz/betabinom-metaregression/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.9+-blue.svg" alt="Python 3.9+" /></a>
+  <a href=".claude-plugin/marketplace.json"><img src="https://img.shields.io/badge/Claude_Code-Plugin_%26_Skills-7C3AED.svg" alt="Claude Code Plugin" /></a>
+</p>
 
 ---
 
