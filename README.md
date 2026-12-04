@@ -15,6 +15,8 @@
   <a href=".claude-plugin/marketplace.json"><img src="https://img.shields.io/badge/Claude_Code-Plugin_%26_Skills-7C3AED.svg" alt="Claude Code Plugin" /></a>
 </p>
 
+> **Looking for quantitative traits (e.g., height, BMI, biomarkers)?** Use the companion exact closed-form Gaussian package: **[`marivascruz/gaussian-metaregression` (`bgmr`)](https://github.com/marivascruz/gaussian-metaregression)**.
+
 ---
 
 ## Why Bayesian Beta-Binomial Meta-Regression?
