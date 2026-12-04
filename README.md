@@ -25,11 +25,19 @@ Conventional rare-variant gene-burden portals rely on separate, rigidly threshol
 
 `bbmr` models all rare protein-altering coding variants in a gene jointly through a **pseudocount-free exact Beta-Binomial meta-regression**:
 
-- **Exact singleton Bernoulli equivalence:** Conditional on observed total allele count $m_i = y_i + c_i \ge 1$, the Beta-Binomial likelihood reduces *identically* to an exact Bernoulli likelihood whenever $m_i = 1$ (zero pseudocounts, zero bias on rare singletons).
-- **Multi-cohort coverage calibration:** Neutralizes differential exome capture and case-control missingness across discrete $(\mathrm{AN}_{\mathrm{case}}, \mathrm{AN}_{\mathrm{ctrl}})$ exposure strata via Empirical-Bayes ridge Newton updates ($\kappa = 25$).
-- **Empirical overdispersion control:** Estimates cohort multi-carrier concentration $\hat{\phi}_c$ via bounded marginal Beta-Binomial MLE, applies bulk score centering and Empirical-Bayes null intercept variance $\hat{\tau}_0^2$, and enforces an adaptive per-gene overdispersion safeguard $\phi_g < \phi_c$ whenever a gene's multi-carrier Pearson $\chi^2$ exceeds $1.5\times$ cohort expectation.
-- **Exact Laplace Bayesian Model Averaging & 4-axis attribution:** Evaluates analytical digamma/trigamma Newton–Raphson Laplace marginal likelihoods across all seven non-empty functional slope subsets ($M_1$ pLoF, $M_2$ AlphaMissense, $M_3$ Constraint, $M_4$–$M_7$ combinations) $\times$ prior grid $\{0.25, 0.50, 1.00\}$, reporting explicit base-10 log Bayes factors ($\log_{10}\mathrm{BF}_{\mathrm{joint}}$ and orthogonal atomic scores).
-- **Length-invariant exome calibration:** Demonstrated across BipEx v2 (64,435 bipolar cases / 168,101 controls), IBD, and Epi25 with 0 giant-gene false positives ($n_g \ge 1{,}500$; `TTN`, `MUC16`, `SYNE1`, `NEB` all $< 0$).
+- **Exact singleton Bernoulli equivalence:** Conditional on observed total allele count $`m_i = y_i + c_i \ge 1`$, the Beta-Binomial likelihood reduces *identically* to an exact Bernoulli likelihood whenever $`m_i = 1`$ (zero pseudocounts, zero bias on rare singletons).
+- **Multi-cohort coverage calibration:** Neutralizes differential exome capture and case-control missingness across discrete $`(\mathrm{AN}_{\mathrm{case}}, \mathrm{AN}_{\mathrm{ctrl}})`$ exposure strata via Empirical-Bayes ridge Newton updates ($`\kappa = 25`$).
+- **Empirical overdispersion control:** Estimates cohort multi-carrier concentration $`\hat{\phi}_c`$ via bounded marginal Beta-Binomial MLE, applies bulk score centering and Empirical-Bayes null intercept variance $`\hat{\tau}_0^2`$, and enforces an adaptive per-gene overdispersion safeguard $`\phi_g < \phi_c`$ whenever a gene's multi-carrier Pearson $`\chi^2`$ exceeds $`1.5\times`$ cohort expectation.
+- **Exact Laplace Bayesian Model Averaging & 4-axis attribution:** Evaluates analytical digamma/trigamma Newton–Raphson Laplace marginal likelihoods across all seven non-empty functional slope subsets ($`M_1`$ pLoF, $`M_2`$ AlphaMissense, $`M_3`$ Constraint, $`M_4\text{--}M_7`$ combinations) $`\times`$ prior grid $`\{0.25, 0.50, 1.00\}`$, reporting explicit base-10 log Bayes factors ($`\log_{10}\mathrm{BF}_{\mathrm{joint}}`$ and orthogonal atomic scores).
+- **Length-invariant exome calibration:** Demonstrated across BipEx v2 (64,435 bipolar cases / 168,101 controls), IBD, and Epi25 with 0 giant-gene false positives ($`n_g \ge 1{,}500`$; `TTN`, `MUC16`, `SYNE1`, `NEB` all $`< 0`$).
+
+```math
+y_i \mid m_i \sim \mathrm{BetaBinomial}\!\left(m_i,\; \mathrm{logit}^{-1}(\eta_{0,s(i)} + \theta_i),\; \phi_c\right), \qquad \theta_i = \alpha_g + \tilde{\mathbf{x}}_i^\top \boldsymbol{\beta}_g
+```
+
+```math
+\ln p(\mathbf{D}_g \mid M, \boldsymbol{\sigma}) = \mathcal{L}_g(\hat{\boldsymbol{\vartheta}}) - \frac{1}{2}\,\hat{\boldsymbol{\vartheta}}^\top \boldsymbol{\Sigma}_0^{-1}\hat{\boldsymbol{\vartheta}} - \frac{1}{2}\ln\det\!\left(\boldsymbol{\Sigma}_0 \mathbf{H}\right)
+```
 
 ---
 
@@ -77,7 +85,7 @@ pip install "bbmr[all] @ git+https://github.com/marivascruz/betabinom-metaregres
 ```
 
 ### 2. Run the 5-Second Synthetic Exome Verification Demo
-Generates a realistic imbalanced multi-cohort exome dataset (25,000 cases vs. 75,000 controls across 3 coverage strata, $\phi = 20$, 10 giant null genes, 1 overdispersed artifact gene, and 5 planted 4-axis signals), fits `bbmr`, validates calibration, and saves diagnostic plots:
+Generates a realistic imbalanced multi-cohort exome dataset (25,000 cases vs. 75,000 controls across 3 coverage strata, $`\phi = 20`$, 10 giant null genes, 1 overdispersed artifact gene, and 5 planted 4-axis signals), fits `bbmr`, validates calibration, and saves diagnostic plots:
 
 ```bash
 bbmr demo --out ./bbmr_demo_out --plot
@@ -141,13 +149,13 @@ print(results_df.head(10)[["gene_name", "log10_BF_joint", "primary_driver", "ris
 | Canonical Column | Required? | Auto-Detected Aliases | Description |
 |---|:---:|---|---|
 | `gene_name` / `gene_id` | **Yes** | `SYMBOL`, `gene`, `GENE`, `ENSEMBL`, `hgnc_symbol` | Gene symbol and/or Ensembl gene ID |
-| `ac_case` | **Yes** | `AC_case`, `case_ac`, `Cases_AC`, `ac_cases`, `y` | Alternate allele count in cases ($\ge 0$) |
-| `ac_ctrl` | **Yes** | `AC_ctrl`, `ctrl_ac`, `Controls_AC`, `ac_controls`, `c` | Alternate allele count in controls ($\ge 0$) |
-| `an_case` | **Yes** | `AN_case`, `case_an`, `Cases_AN`, `an_cases` | Total sequenced allele number in cases ($> 0$) |
-| `an_ctrl` | **Yes** | `AN_ctrl`, `ctrl_an`, `Controls_AN`, `an_controls` | Total sequenced allele number in controls ($> 0$) |
+| `ac_case` | **Yes** | `AC_case`, `case_ac`, `Cases_AC`, `ac_cases`, `y` | Alternate allele count in cases ($`\ge 0`$) |
+| `ac_ctrl` | **Yes** | `AC_ctrl`, `ctrl_ac`, `Controls_AC`, `ac_controls`, `c` | Alternate allele count in controls ($`\ge 0`$) |
+| `an_case` | **Yes** | `AN_case`, `case_an`, `Cases_AN`, `an_cases` | Total sequenced allele number in cases ($`> 0`$) |
+| `an_ctrl` | **Yes** | `AN_ctrl`, `ctrl_an`, `Controls_AN`, `an_controls` | Total sequenced allele number in controls ($`> 0`$) |
 | `consequence` | Recommended | `Consequence`, `csq`, `CSQ`, `most_severe_consequence` | Sequence Ontology term (`stop_gained`, `frameshift_variant`, `splice_donor_variant`, `splice_acceptor_variant`, `missense_variant`, etc.) |
-| `am_pathogenicity` | Recommended | `AlphaMissense`, `alphamissense`, `am_score`, `AM` | DeepMind AlphaMissense pathogenicity score in $[0, 1]$ |
-| `prob_0` | Optional | `constraint`, `hmm_constraint`, `regional_constraint` | Regional evolutionary constraint probability in $[0, 1]$ |
+| `am_pathogenicity` | Recommended | `AlphaMissense`, `alphamissense`, `am_score`, `AM` | DeepMind AlphaMissense pathogenicity score in $`[0, 1]`$ |
+| `prob_0` | Optional | `constraint`, `hmm_constraint`, `regional_constraint` | Regional evolutionary constraint probability in $`[0, 1]`$ |
 | `group` | Optional | `cohort`, `ancestry`, `phenotype`, `stratum` | Cohort/ancestry label calibrated independently |
 | `variant_id` | Optional | `variantID`, `variant`, `ID`, `SNP` | Variant identifier (used for `--ld-pairs` pruning) |
 | `beta`, `se` | Optional | `BETA`, `log_or`, `SE`, `stderr` | Covariate-adjusted log-OR & SE for optional hybrid mode on non-sparse variants (`--pure-betabinom` disables hybrid mode) |
@@ -162,7 +170,7 @@ Pass any user-supplied variant correlation edge list (`var1`, `var2`, `r` or `r2
 Running `bbmr run --out ./bbmr_results --plot` produces:
 
 - `bbmr_gene_results.tsv`: Per-gene results sorted by `log10_BF_joint`, including:
-  - `log10_BF_joint`: Omnibus base-10 log Bayes factor combining intercept, slope-only, and full models ($\ge 2.0 \equiv \mathrm{BF} \ge 100$; $\ge 3.0 \equiv \mathrm{BF} \ge 1{,}000$; $\ge 4.0 \equiv \mathrm{BF} \ge 10{,}000$).
+  - `log10_BF_joint`: Omnibus base-10 log Bayes factor combining intercept, slope-only, and full models ($`\ge 2.0 \equiv \mathrm{BF} \ge 100`$; $`\ge 3.0 \equiv \mathrm{BF} \ge 1{,}000`$; $`\ge 4.0 \equiv \mathrm{BF} \ge 10{,}000`$).
   - `log10_BF_intercept`, `log10_BF_beta_M1_LoF_only`, `log10_BF_beta_M2_AM_only`, `log10_BF_beta_M3_Constraint_only`: Exact four-axis atomic attributions.
   - `log10_BF_beta_M4_*` through `M7_*` and `log10_BF_beta_BMA`: Multi-covariate slope evidence.
   - `primary_driver`, `co_drivers`, `driver_effect_log_or`, `risk_direction` (`Risk (+)` vs `Protective (-)`).
@@ -178,8 +186,8 @@ Running `bbmr run --out ./bbmr_results --plot` produces:
 | Skill | Trigger / Purpose |
 |---|---|
 | **`bbmr-run`** | End-to-end guided analysis: inspects user schema, maps columns, runs strict germline coding QC & Beta-Binomial Laplace BMA, checks calibration, and summarizes discoveries. |
-| **`bbmr-audit`** | Variant-level carrier forensics: decomposes 4 orthogonal $\log_{10}\mathrm{BF}$ axes, audits exonic vs. canonical splice pLoFs and AlphaMissense dose-response bins, diagnoses discrete-mask blind spots, and plots dose-response gradients. |
-| **`bbmr-validate`** | Rigorous calibration audit: verifies negative null median $\log_{10}\mathrm{BF}_{\mathrm{joint}}$, giant-gene length invariance ($n_g \ge 1{,}500$), SHM paralog separation, and ultra-rare / prior-grid sensitivity. |
+| **`bbmr-audit`** | Variant-level carrier forensics: decomposes 4 orthogonal $`\log_{10}\mathrm{BF}`$ axes, audits exonic vs. canonical splice pLoFs and AlphaMissense dose-response bins, diagnoses discrete-mask blind spots, and plots dose-response gradients. |
+| **`bbmr-validate`** | Rigorous calibration audit: verifies negative null median $`\log_{10}\mathrm{BF}_{\mathrm{joint}}`$, giant-gene length invariance ($`n_g \ge 1{,}500`$), SHM paralog separation, and ultra-rare / prior-grid sensitivity. |
 
 ---
 
@@ -191,7 +199,7 @@ pytest
 ```
 
 The test suite (`tests/test_bbmr.py`) mathematically verifies:
-1. Exact equivalence between Beta-Binomial and Bernoulli likelihoods, gradients, and Hessians on singletons ($m_i = 1$) across all $\phi > 0$.
+1. Exact equivalence between Beta-Binomial and Bernoulli likelihoods, gradients, and Hessians on singletons ($`m_i = 1`$) across all $`\phi > 0`$.
 2. Agreement of the Laplace log-marginal likelihood against exact numerical quadrature (`scipy.integrate.quad`).
 3. Strict QC exclusion of `synonymous_variant`, `splice_region_variant`, and `IGLL5`.
 4. MAC-ordered greedy within-gene LD pruning.
